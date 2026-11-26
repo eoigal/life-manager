@@ -52,3 +52,9 @@ The digest lists overdue items and anything inside its reminder window. The wind
 ## Requirements
 
 WordPress 6.9+ (the Abilities API) and PHP 8.1+.
+
+## House Manual page
+
+`[life_manager_manual]` renders a live house manual from the home asset (role `home`) and everything under it: utilities, systems, appliances and garden, with how-tos, photos (featured and attached images), who to call, the maintenance, bills and renewals schedule, and a contacts table. It is generated on every view, so it is never out of date, and it prints cleanly (Print → Save as PDF).
+
+Use `asset="Claremorris house"` (id or exact title) for another property. Viewing needs `read_private_posts` (editors and admins), which can be changed with the `life_manager_view_capability` filter.
