@@ -27,7 +27,7 @@ Bank and card details are never stored here. Anything that looks like a card num
 | `life-manager/get-item` | yes | Full record, with payment history, sub-assets and open items. |
 | `life-manager/list-items` | yes | Filter by kind, status (including `overdue`), due or paid dates, asset, parent and tags. Totals are summed per currency. |
 | `life-manager/search-items` | yes | Free text across titles, notes, payee, broker, model, location, installer and company. |
-| `life-manager/import-items` | no | Up to 200 records in one call. Records can refer to earlier ones as `"$ref"`. Existing records are skipped, so a batch can be re-run, and `dry_run` previews it. |
+| `life-manager/import-items` | no | Up to 200 records in one call. Records can refer to earlier ones as `"$ref"`. Existing records are skipped, or updated with `on_existing: "update"`, so a batch can be re-run, and `dry_run` previews it. |
 
 All abilities need the `manage_options` capability. You can change this with the `life_manager_capability` filter, for example to let family members in. Each ability is registered with `show_in_rest` and `mcp.public` set.
 

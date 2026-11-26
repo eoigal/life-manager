@@ -64,13 +64,14 @@ final class Abilities {
 		self::ability(
 			'import-items',
 			'Import many items, assets and contacts at once',
-			'Create a batch of records in one call (up to 200), in order. Each record takes the same fields as create-item, plus an optional "ref" so later records can point at it with "$ref" in parent, asset, contact, parent_asset or contacts. Typical order: contacts, then assets, then renewals/tasks/bills, then the payments that settle them. A payment whose parent is a recurring renewal settles its current open occurrence and rolls it on, so a few years of payments against one renewal build its price history. Records that already exist are skipped, so a batch can be re-run safely; use dry_run to preview. The whole batch is checked for bank and card details before anything is written.',
+			'Create a batch of records in one call (up to 200), in order. Each record takes the same fields as create-item, plus an optional "ref" so later records can point at it with "$ref" in parent, asset, contact, parent_asset or contacts. Typical order: contacts, then assets, then renewals/tasks/bills, then the payments that settle them. A payment whose parent is a recurring renewal settles its current open occurrence and rolls it on, so a few years of payments against one renewal build its price history. Records that already exist are skipped (or updated with on_existing "update"), so a batch can be re-run safely; use dry_run to preview. The whole batch is checked for bank and card details before anything is written.',
 			array(
 				'type'                 => 'object',
 				'properties'           => array(
 					'records'       => array( 'type' => 'array', 'minItems' => 1, 'maxItems' => 200, 'items' => $record_schema ),
 					'dry_run'       => array( 'type' => 'boolean', 'default' => false, 'description' => 'Preview without writing.' ),
-					'skip_existing' => array( 'type' => 'boolean', 'default' => true, 'description' => 'Skip records that already exist.' ),
+					'skip_existing' => array( 'type' => 'boolean', 'default' => true, 'description' => 'Match records that already exist (false always creates new ones).' ),
+					'on_existing'   => array( 'type' => 'string', 'enum' => array( 'skip', 'update' ), 'default' => 'skip', 'description' => 'What to do with a record that already exists: skip it, or update it with the fields given (e.g. re-importing an edited house manual). Items match on title, kind and dates; assets and contacts on title.' ),
 				),
 				'required'             => array( 'records' ),
 				'additionalProperties' => false,

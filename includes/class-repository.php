@@ -225,8 +225,9 @@ final class Repository {
 			}
 		}
 
-		$dry_run = ! empty( $input['dry_run'] );
-		$skip    = $input['skip_existing'] ?? true;
+		$dry_run     = ! empty( $input['dry_run'] );
+		$skip        = $input['skip_existing'] ?? true;
+		$on_existing = $input['on_existing'] ?? 'skip';
 		$refs    = array();
 		$results = array();
 
@@ -246,6 +247,25 @@ final class Repository {
 			}
 
 			$existing = $skip ? self::find_existing( $record ) : 0;
+			if ( $existing && 'update' === $on_existing ) {
+				$refs[ $ref ?? "#$i" ] = $existing;
+				if ( $dry_run ) {
+					$results[] = array( 'index' => $i, 'status' => 'would_update', 'id' => $existing, 'title' => $record['title'] );
+					continue;
+				}
+				$changes = $record;
+				unset( $changes['type'] );
+				$updated = self::update( array( 'id' => $existing ) + $changes );
+				if ( is_wp_error( $updated ) ) {
+					return array(
+						'completed' => false,
+						'error'     => sprintf( 'Stopped at record %d (%s): %s', $i, $record['title'], $updated->get_error_message() ),
+						'results'   => $results,
+					);
+				}
+				$results[] = array( 'index' => $i, 'status' => 'updated', 'id' => $existing, 'title' => $record['title'] );
+				continue;
+			}
 			if ( $existing ) {
 				$refs[ $ref ?? "#$i" ] = $existing;
 				$results[]             = array( 'index' => $i, 'status' => 'skipped_existing', 'id' => $existing, 'title' => $record['title'] );
@@ -275,6 +295,7 @@ final class Repository {
 			'completed' => true,
 			'dry_run'   => $dry_run,
 			'created'   => $count( 'created' ),
+			'updated'   => $count( 'updated' ),
 			'skipped'   => $count( 'skipped_existing' ),
 			'results'   => $results,
 		);
