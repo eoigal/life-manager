@@ -49,7 +49,7 @@ final class Abilities {
 		self::ability(
 			'update-item',
 			'Update or complete a life item, asset or contact',
-			'Change fields on an existing record by id. To mark a task, renewal or bill as done use mark_done: true (optionally completed_date); if it repeats, the next occurrence is created automatically. Only the fields you pass are changed; pass an empty string to clear one. Bank and card details are rejected.',
+			'Change fields on an existing record by id. To mark a task, renewal or bill as done use mark_done: true (optionally completed_date); if it repeats, the next occurrence is created automatically. Only the fields you pass are changed; pass an empty string to clear one. To add a detail to the notes or how-to, use append_content rather than resending content. Bank and card details are rejected.',
 			self::write_schema( true ),
 			array( Repository::class, 'update' ),
 			array( 'readonly' => false, 'destructive' => false, 'idempotent' => true )
@@ -78,6 +78,20 @@ final class Abilities {
 			),
 			array( Repository::class, 'import' ),
 			array( 'readonly' => false, 'destructive' => false, 'idempotent' => true )
+		);
+
+		self::ability(
+			'delete-item',
+			'Move a life item, asset or contact to the trash',
+			'Remove a record by id, e.g. a duplicate or a mistake. It goes to the WordPress trash and can be restored from wp-admin for 30 days. Use update-item instead for anything that has simply finished (mark_done) or changed.',
+			array(
+				'type'                 => 'object',
+				'properties'           => array( 'id' => array( 'type' => 'integer', 'description' => 'Record to trash.' ) ),
+				'required'             => array( 'id' ),
+				'additionalProperties' => false,
+			),
+			static fn( $input ) => Repository::trash( (int) $input['id'] ),
+			array( 'readonly' => false, 'destructive' => true, 'idempotent' => true )
 		);
 
 		self::ability(
@@ -206,6 +220,7 @@ final class Abilities {
 				'id'             => array( 'type' => 'integer', 'description' => 'Record to change.' ),
 				'mark_done'      => array( 'type' => 'boolean', 'description' => 'Items: mark done and schedule the next occurrence if it repeats.' ),
 				'completed_date' => array( 'type' => 'string', 'format' => 'date', 'description' => 'Items: when it was done (YYYY-MM-DD); defaults to today.' ),
+				'append_content' => array( 'type' => 'string', 'description' => 'Add this to the end of the notes/how-to without resending the whole content (e.g. one new detail).' ),
 			) + $properties;
 			$required = array( 'id' );
 		} else {

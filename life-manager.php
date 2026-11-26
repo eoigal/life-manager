@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Life Manager
  * Description:       Private life-management system: items (payments, renewals, maintenance, events, tasks), assets and contacts, exposed to AI agents through the Abilities API / MCP.
- * Version:           0.5.0
+ * Version:           0.6.0
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            Eoin Gallagher
@@ -16,7 +16,7 @@ namespace LifeManager;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const DIR     = __DIR__;
 
 require_once DIR . '/includes/class-guard.php';

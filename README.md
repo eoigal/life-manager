@@ -23,7 +23,8 @@ Bank and card details are never stored here. Anything that looks like a card num
 | Ability | Read-only | Purpose |
 | --- | --- | --- |
 | `life-manager/create-item` | no | Create an item, asset or contact. |
-| `life-manager/update-item` | no | Change fields; `mark_done` completes and schedules the next occurrence. |
+| `life-manager/update-item` | no | Change fields; `mark_done` completes and schedules the next occurrence; `append_content` adds to the notes without resending them. |
+| `life-manager/delete-item` | no (destructive) | Move a record to the trash (restorable for 30 days). |
 | `life-manager/get-item` | yes | Full record, with payment history, sub-assets and open items. |
 | `life-manager/list-items` | yes | Filter by kind, status (including `overdue`), due or paid dates, asset, parent and tags. Totals are summed per currency. |
 | `life-manager/search-items` | yes | Free text across titles, notes, payee, broker, model, location, installer and company. |

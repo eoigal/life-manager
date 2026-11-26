@@ -153,6 +153,10 @@ final class Repository {
 		if ( isset( $input['content'] ) ) {
 			$postarr['post_content'] = wp_kses_post( $input['content'] );
 		}
+		if ( ! empty( $input['append_content'] ) ) {
+			$base                    = $postarr['post_content'] ?? $post->post_content;
+			$postarr['post_content'] = trim( $base . "\n" . wp_kses_post( $input['append_content'] ) );
+		}
 		if ( 'asset' === $type && array_key_exists( 'lm_parent_asset_id', $meta ) ) {
 			$postarr['post_parent'] = (int) $meta['lm_parent_asset_id'];
 		}
@@ -323,7 +327,8 @@ final class Repository {
 			if ( ( $stored['date'] ?? null ) !== ( $record['date'] ?? null ) ) {
 				continue;
 			}
-			if ( isset( $record['amount'] ) && abs( ( $stored['amount'] ?? -1 ) - (float) $record['amount'] ) > 0.001 ) {
+			// Amount identifies a dated record (a payment); for undated ones (bills, renewals, tasks) it is just a field that may be updated.
+			if ( ! empty( $record['date'] ) && isset( $record['amount'] ) && abs( ( $stored['amount'] ?? -1 ) - (float) $record['amount'] ) > 0.001 ) {
 				continue;
 			}
 			// For undated items (renewals, tasks), the due date must match any occurrence in its chain.
@@ -352,6 +357,27 @@ final class Repository {
 			$current = $next;
 		}
 		return $current;
+	}
+
+	/**
+	 * Move a record to the trash (recoverable from wp-admin for 30 days).
+	 *
+	 * @return array|\WP_Error
+	 */
+	public static function trash( int $id ) {
+		$post = self::get_post( $id );
+		if ( is_wp_error( $post ) ) {
+			return $post;
+		}
+		$summary = self::serialize( $post );
+		if ( ! wp_trash_post( $post->ID ) ) {
+			return new \WP_Error( 'life_manager_trash_failed', sprintf( 'Could not move record %d to the trash.', $id ) );
+		}
+		return array(
+			'trashed' => true,
+			'record'  => $summary,
+			'note'    => 'Moved to the trash; restore it from the trash in wp-admin within 30 days if needed.',
+		);
 	}
 
 	/**
