@@ -147,24 +147,25 @@ final class CLI {
 	}
 
 	/**
-	 * Cron runs without a user, and private posts are only visible to users who
-	 * can read them. Act as the first administrator unless --user was given.
+	 * Show when the next automatic digest will run.
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Flags.
 	 */
-	private static function ensure_user(): void {
-		if ( get_current_user_id() ) {
+	public function schedule( $args, $assoc_args ): void {
+		Reminders::ensure_scheduled();
+		$next = wp_next_scheduled( Reminders::CRON_HOOK );
+		if ( ! $next ) {
+			\WP_CLI::log( 'Automatic digest is off (life_manager_wp_cron_digest filter).' );
 			return;
 		}
-		$admins = get_users(
-			array(
-				'role'    => 'administrator',
-				'number'  => 1,
-				'orderby' => 'ID',
-				'fields'  => 'ID',
-			)
-		);
-		if ( ! $admins ) {
+		\WP_CLI::log( 'Next digest: ' . wp_date( 'D j M Y H:i T', $next ) );
+	}
+
+	/** Act as the first administrator unless --user was given. */
+	private static function ensure_user(): void {
+		if ( ! Reminders::act_as_admin() ) {
 			\WP_CLI::error( 'No administrator found; pass --user=<login>.' );
 		}
-		wp_set_current_user( (int) $admins[0] );
 	}
 }

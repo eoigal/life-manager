@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Life Manager
  * Description:       Private life-management system: items (payments, renewals, maintenance, events, tasks), assets and contacts, exposed to AI agents through the Abilities API / MCP.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Requires at least: 6.9
  * Requires PHP:      8.1
  * Author:            Eoin Gallagher
@@ -16,7 +16,7 @@ namespace LifeManager;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const DIR     = __DIR__;
 
 require_once DIR . '/includes/class-guard.php';
@@ -46,6 +46,7 @@ add_action( 'wp_abilities_api_init', array( Abilities::class, 'register' ) );
 add_action( 'acf/include_fields', array( ACF_Fields::class, 'register' ) );
 ACF_Fields::hooks();
 add_action( 'save_post_' . Data_Model::ITEM, array( Repository::class, 'on_admin_save' ), 20, 2 );
+Reminders::hooks();
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once DIR . '/includes/class-cli.php';
@@ -64,3 +65,4 @@ add_action(
 );
 
 register_activation_hook( __FILE__, array( Data_Model::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( Reminders::class, 'unschedule' ) );

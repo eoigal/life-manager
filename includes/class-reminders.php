@@ -13,6 +13,81 @@ defined( 'ABSPATH' ) || exit;
 final class Reminders {
 
 	public const LAST_SENT_OPTION = 'life_manager_last_digest';
+	public const CRON_HOOK        = 'life_manager_daily_digest';
+
+	/**
+	 * The digest schedules itself with WP-Cron, so no server cron job is needed.
+	 * Scheduling is checked on every load (not just activation) because git
+	 * deployments replace files without re-running the activation hook.
+	 * Return false from the life_manager_wp_cron_digest filter to turn it off
+	 * (e.g. when a server cron job runs `wp life-manager remind` instead).
+	 */
+	public static function hooks(): void {
+		add_action( self::CRON_HOOK, array( self::class, 'run_scheduled' ) );
+		add_action( 'init', array( self::class, 'ensure_scheduled' ) );
+	}
+
+	public static function enabled(): bool {
+		return (bool) apply_filters( 'life_manager_wp_cron_digest', true );
+	}
+
+	public static function ensure_scheduled(): void {
+		if ( ! self::enabled() ) {
+			self::unschedule();
+			return;
+		}
+		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+			wp_schedule_event( self::next_run_timestamp(), 'daily', self::CRON_HOOK );
+		}
+	}
+
+	public static function unschedule(): void {
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+	}
+
+	/** Next occurrence of the digest time (default 08:00, site timezone). */
+	public static function next_run_timestamp(): int {
+		$time = (string) apply_filters( 'life_manager_digest_time', '08:00' );
+		$tz   = wp_timezone();
+		$now  = new \DateTimeImmutable( 'now', $tz );
+		$run  = \DateTimeImmutable::createFromFormat( 'Y-m-d H:i', $now->format( 'Y-m-d' ) . ' ' . $time, $tz ) ?: $now->setTime( 8, 0 );
+		if ( $run <= $now ) {
+			$run = $run->modify( '+1 day' );
+		}
+		return $run->getTimestamp();
+	}
+
+	public static function run_scheduled(): void {
+		$previous = get_current_user_id();
+		if ( ! self::act_as_admin() ) {
+			return;
+		}
+		self::send();
+		wp_set_current_user( $previous );
+	}
+
+	/**
+	 * Cron runs without a user, and private records are only visible to users who
+	 * can read them. Act as the first administrator if nobody is logged in.
+	 */
+	public static function act_as_admin(): bool {
+		if ( get_current_user_id() ) {
+			return true;
+		}
+		$admins = get_users(
+			array(
+				'role'    => 'administrator',
+				'number'  => 1,
+				'orderby' => 'ID',
+				'fields'  => 'ID',
+			)
+		);
+		if ( ! $admins ) {
+			return false;
+		}
+		wp_set_current_user( (int) $admins[0] );
+		return true;
+	}
 
 	/** Default lead time per kind, in days. */
 	public static function default_remind_days( ?string $kind ): int {

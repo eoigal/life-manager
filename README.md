@@ -39,16 +39,13 @@ If Advanced Custom Fields is active, the plugin registers its field groups in co
 
 ```
 wp life-manager due --days=30          # what's due, as a table
-wp life-manager remind [--dry-run]     # email the daily digest (once per day)
+wp life-manager remind [--dry-run]     # email the digest now (once per day)
+wp life-manager schedule               # when the automatic digest runs next
 wp life-manager export > backup.json   # everything, for portability
 wp life-manager export --type=item --format=csv > items.csv
 ```
 
-**Reminders.** Add a daily server cron job on the site (Hosting → Server settings → Cron jobs):
-
-```
-wp life-manager remind
-```
+**Reminders.** The digest schedules itself with WP-Cron, daily at 08:00 site time, so no server cron job is needed. `wp life-manager schedule` shows the next run. Change the time with the `life_manager_digest_time` filter (e.g. `'07:30'`). To use a server cron job running `wp life-manager remind` instead, return false from `life_manager_wp_cron_digest`.
 
 The digest lists overdue items and anything inside its reminder window. The window defaults to 7 days, 14 for bills and 30 for renewals, and can be overridden per item with `remind_days`. It goes to the site admin email, or the address given with `--to=`.
 
