@@ -59,3 +59,7 @@ WordPress 6.9+ (the Abilities API) and PHP 8.1+.
 `[life_manager_manual]` renders a live house manual from the home asset (role `home`) and everything under it: utilities, systems, appliances and garden, with how-tos, photos (featured and attached images), who to call, the maintenance, bills and renewals schedule, and a contacts table. It is generated on every view, so it is never out of date, and it prints cleanly (Print → Save as PDF).
 
 Use `asset="Claremorris house"` (id or exact title) for another property. Viewing needs `read_private_posts` (editors and admins), which can be changed with the `life_manager_view_capability` filter.
+
+## This week dashboard
+
+`[life_manager_this_week]` shows tiles for what's overdue, due this week, coming up in the next 30 days and spent this year. Below them are lists of overdue, this week's and upcoming items, renewals in the next 60 days with the last price paid and the year-on-year change, what was logged in the last two weeks, and this year's spend by property or vehicle and by category. Use `days="7"` and `upcoming="30"` to change the windows.
