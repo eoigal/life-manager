@@ -64,7 +64,7 @@ final class Dashboard {
 				echo self::tile( count( $overdue ), 'overdue', $overdue ? 'lm-bad' : 'lm-good' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				echo self::tile( count( $this_week ), 'due this week' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				echo self::tile( count( $soon ), 'in the next ' . (int) $atts['upcoming'] . ' days' ); // phpcs:ignore WordPress.Security.EscapeOutput
-				echo self::tile( self::money( array_sum( array_column( $payments, 'amount' ) ) ), 'spent in ' . $year ); // phpcs:ignore WordPress.Security.EscapeOutput
+				echo self::tile( self::money( array_sum( array_column( $payments, 'amount' ) ), 0 ), 'spent in ' . $year ); // phpcs:ignore WordPress.Security.EscapeOutput
 				?>
 			</div>
 
@@ -109,8 +109,8 @@ final class Dashboard {
 		return ( new \DateTimeImmutable( $date ) )->modify( ( $days >= 0 ? '+' : '' ) . $days . ' days' )->format( 'Y-m-d' );
 	}
 
-	private static function money( float $amount ): string {
-		return '€' . number_format( $amount, 2 );
+	private static function money( float $amount, int $decimals = 2 ): string {
+		return '€' . number_format( $amount, $decimals );
 	}
 
 	private static function nice_date( string $date ): string {

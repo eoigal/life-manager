@@ -56,6 +56,7 @@ final class Abilities {
 		);
 
 		$record_schema                                  = self::write_schema( false );
+		$record_schema['properties']['append_content']  = array( 'type' => 'string', 'description' => 'When updating an existing record (on_existing "update"), add this to the end of its notes instead of replacing them.' );
 		$record_schema['properties']['ref']             = array( 'type' => 'string', 'description' => 'Optional local name so later records in this batch can refer to this one as "$name".' );
 		$record_schema['properties']['parent']['type']  = array( 'integer', 'string' );
 		$record_schema['properties']['parent']['description'] .= ' In an import, may also be "$ref" of an earlier record.';

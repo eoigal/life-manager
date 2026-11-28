@@ -281,6 +281,10 @@ final class Repository {
 				continue;
 			}
 
+			if ( ! empty( $record['append_content'] ) ) {
+				$record['content'] = trim( ( $record['content'] ?? '' ) . "\n" . $record['append_content'] );
+				unset( $record['append_content'] );
+			}
 			$created = self::create( $record );
 			if ( is_wp_error( $created ) ) {
 				return array(
